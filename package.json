@@ -1,6 +1,6 @@
 {
   "name": "context-selection-tooltip",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Selection-to-tooltip library: select text, call API, show response in tooltip. Works with React & Angular.",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
@@ -58,7 +58,11 @@
     "react-dom": ">=17.0.0"
   },
   "peerDependenciesMeta": {
-    "react": { "optional": true },
-    "react-dom": { "optional": true }
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   }
 }
