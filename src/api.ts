@@ -18,14 +18,17 @@ const defaultGetErrorMessage = (error: unknown): string => {
   return String(error ?? 'Request failed');
 };
 
+const DEFAULT_API_URL = 'http://localhost:3000/api/context';
+
 export async function fetchContext(
   selectedText: string,
   config: SelectionTooltipConfig
 ): Promise<string> {
+  const baseUrl = config.apiUrl ?? DEFAULT_API_URL;
   const url =
-    typeof config.apiUrl === 'function'
-      ? config.apiUrl(selectedText)
-      : config.apiUrl;
+    typeof baseUrl === 'function'
+      ? baseUrl(selectedText)
+      : baseUrl;
   const options = config.getRequestOptions?.(selectedText) ?? {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

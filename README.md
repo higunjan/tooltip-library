@@ -12,24 +12,22 @@ Works in **React** and **Angular**, or in any app via the core API.
 npm install context-selection-tooltip
 ```
 
-## API & API key
+## API: API Key and Context only
 
-The library calls a **single API endpoint** that accepts **`apiKey`** and **`context`** (the selected text).
+The library sends only **API Key** and **Context** to the API—no other parameters.
 
-- **Endpoint (same for everyone):**  
-  - Local: `http://localhost:3000/api/context`  
-  - Production: once the API is deployed, the base URL will be provided (e.g. `https://api.example.com/api/context`).
+- **Request:** `POST` with JSON body: `{ apiKey, context }`.  
+  `context` is the selected text (sent automatically). You only provide `apiKey` in the config.
 
-- **Getting your API key:**  
-  Get your **API key** from the **developer portal**. When the API is deployed, use the portal URL (e.g. `https://your-portal-domain.com` — the exact domain will be provided with the API) to sign up and copy your key. Use that key in the config as `apiKey`.
+- **API key:** Get your key from the **developer portal** (portal URL provided when the API is deployed). Put it in the config as `apiKey`.
 
-- **Request:** By default the library sends `POST` with JSON body: `{ apiKey, context }` where `context` is the selected text.
+- **Endpoint:** Default is `http://localhost:3000/api/context`. For production, set `apiUrl` in config to your deployed API URL.
 
 ## Quick start
 
 ### React
 
-Load the tooltip once in your app (e.g. in `App.tsx` or your root layout). Use your **API key** from the portal and the appropriate **API URL** (local or production).
+Load the tooltip once in your app (e.g. in `App.tsx`). You only need your **API key**; context is sent automatically.
 
 **Option 1: Hook**
 
@@ -39,8 +37,7 @@ import { useSelectionTooltip } from 'context-selection-tooltip/react';
 
 function App() {
   const tooltipConfig = useMemo(() => ({
-    apiUrl: 'http://localhost:3000/api/context', // or production URL when deployed
-    apiKey: 'YOUR_API_KEY', // get from developer portal
+    apiKey: 'YOUR_API_KEY', // from developer portal
     thinkingLabel: 'Thinking…',
   }), []);
   useSelectionTooltip(tooltipConfig);
@@ -57,7 +54,6 @@ function App() {
   return (
     <SelectionTooltipProvider
       config={{
-        apiUrl: 'http://localhost:3000/api/context',
         apiKey: 'YOUR_API_KEY',
         thinkingLabel: 'Thinking…',
       }}
@@ -93,7 +89,6 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     this.tooltip.init({
-      apiUrl: 'http://localhost:3000/api/context',
       apiKey: 'YOUR_API_KEY',
       thinkingLabel: 'Thinking…',
     });
@@ -107,7 +102,6 @@ export class AppComponent implements OnInit {
 import { initSelectionTooltip } from 'context-selection-tooltip';
 
 const cleanup = initSelectionTooltip({
-  apiUrl: 'http://localhost:3000/api/context',
   apiKey: 'YOUR_API_KEY',
   thinkingLabel: 'Thinking…',
 });
@@ -116,12 +110,21 @@ const cleanup = initSelectionTooltip({
 cleanup();
 ```
 
+### Overriding the API URL (e.g. production)
+
+```ts
+initSelectionTooltip({
+  apiKey: 'YOUR_API_KEY',
+  apiUrl: 'https://api.yourdomain.com/api/context',
+});
+```
+
 ## Config options
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `apiUrl` | `string \| (selectedText: string) => string` | API endpoint (same for all users). Use local URL or production domain when deployed. |
 | `apiKey` | `string` | Your API key from the developer portal. Sent in the request body with `context`. |
+| `apiUrl` | `string \| (selectedText: string) => string` | Optional. API endpoint. Default: `http://localhost:3000/api/context`. Override for production. |
 | `getRequestOptions` | `(selectedText: string) => RequestInit` | Optional. Custom `fetch` options. Default: `POST` with body `{ apiKey, context }`. |
 | `parseResponse` | `(response: unknown) => string \| Promise<string>` | Optional. Map API response to tooltip text. Default: reads `text`, `result`, `content`, `message`, or `data` from JSON, or stringifies. |
 | `thinkingLabel` | `string` | Optional. Label shown while waiting. Default: `"Thinking…"`. |
@@ -129,17 +132,11 @@ cleanup();
 | `onResult` | `(selectedText: string, result: string) => void` | Optional. Called when the API returns successfully. |
 | `onError` | `(selectedText: string, error: unknown) => void` | Optional. Called when the request fails. |
 
-## Example: custom request and response
+## Example: custom response parsing
 
 ```ts
 useSelectionTooltip({
-  apiUrl: 'http://localhost:3000/api/context',
   apiKey: 'YOUR_API_KEY',
-  getRequestOptions: (text) => ({
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ apiKey: 'YOUR_API_KEY', context: text }),
-  }),
   parseResponse: (res) => (res as { summary: string }).summary,
   thinkingLabel: 'Analyzing…',
 });

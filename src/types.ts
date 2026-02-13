@@ -1,10 +1,10 @@
 export type TooltipState = 'idle' | 'thinking' | 'success' | 'error';
 
 export interface SelectionTooltipConfig {
-  /** API endpoint. Same for all users; use local or deployed domain. */
-  apiUrl: string | ((selectedText: string) => string);
   /** API key for authentication. Get your key from the developer portal (see README). */
   apiKey: string;
+  /** Optional: API endpoint. Defaults to http://localhost:3000/api/context. Override for production. */
+  apiUrl?: string | ((selectedText: string) => string);
   /** Optional: customize fetch options (headers, method, body). If not set, sends POST with { apiKey, context }. */
   getRequestOptions?: (selectedText: string) => RequestInit;
   /** Optional: transform API response to display text */

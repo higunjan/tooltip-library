@@ -7,7 +7,7 @@ import { initSelectionTooltip } from './index';
  * (e.g. in App.tsx or layout). When user selects text, a tooltip shows
  * "Thinking…" and then the API response.
  *
- * @param config - Same as initSelectionTooltip (apiUrl, getRequestOptions, etc.)
+ * @param config - Same as initSelectionTooltip (apiKey, optional apiUrl, getRequestOptions, etc.)
  */
 export function useSelectionTooltip(config: SelectionTooltipConfig | null): void {
   const cleanupRef = useRef<(() => void) | null>(null);
