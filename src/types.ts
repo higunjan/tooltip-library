@@ -1,9 +1,11 @@
 export type TooltipState = 'idle' | 'thinking' | 'success' | 'error';
 
 export interface SelectionTooltipConfig {
-  /** API URL to call with selected text (or a function that returns URL) */
+  /** API endpoint. Same for all users; use local or deployed domain. */
   apiUrl: string | ((selectedText: string) => string);
-  /** Optional: customize fetch options (headers, method, body) */
+  /** API key for authentication. Get your key from the developer portal (see README). */
+  apiKey: string;
+  /** Optional: customize fetch options (headers, method, body). If not set, sends POST with { apiKey, context }. */
   getRequestOptions?: (selectedText: string) => RequestInit;
   /** Optional: transform API response to display text */
   parseResponse?: (response: unknown) => string | Promise<string>;

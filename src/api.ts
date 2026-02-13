@@ -29,7 +29,7 @@ export async function fetchContext(
   const options = config.getRequestOptions?.(selectedText) ?? {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: selectedText, context: selectedText }),
+    body: JSON.stringify({ apiKey: config.apiKey, context: selectedText }),
   };
   const response = await fetch(url, options);
   if (!response.ok) {

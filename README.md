@@ -12,11 +12,24 @@ Works in **React** and **Angular**, or in any app via the core API.
 npm install context-selection-tooltip
 ```
 
+## API & API key
+
+The library calls a **single API endpoint** that accepts **`apiKey`** and **`context`** (the selected text).
+
+- **Endpoint (same for everyone):**  
+  - Local: `http://localhost:3000/api/context`  
+  - Production: once the API is deployed, the base URL will be provided (e.g. `https://api.example.com/api/context`).
+
+- **Getting your API key:**  
+  Get your **API key** from the **developer portal**. When the API is deployed, use the portal URL (e.g. `https://your-portal-domain.com` — the exact domain will be provided with the API) to sign up and copy your key. Use that key in the config as `apiKey`.
+
+- **Request:** By default the library sends `POST` with JSON body: `{ apiKey, context }` where `context` is the selected text.
+
 ## Quick start
 
 ### React
 
-Load the tooltip once in your app (e.g. in `App.tsx` or your root layout):
+Load the tooltip once in your app (e.g. in `App.tsx` or your root layout). Use your **API key** from the portal and the appropriate **API URL** (local or production).
 
 **Option 1: Hook**
 
@@ -26,7 +39,8 @@ import { useSelectionTooltip } from 'context-selection-tooltip/react';
 
 function App() {
   const tooltipConfig = useMemo(() => ({
-    apiUrl: 'https://your-api.com/context',
+    apiUrl: 'http://localhost:3000/api/context', // or production URL when deployed
+    apiKey: 'YOUR_API_KEY', // get from developer portal
     thinkingLabel: 'Thinking…',
   }), []);
   useSelectionTooltip(tooltipConfig);
@@ -43,7 +57,8 @@ function App() {
   return (
     <SelectionTooltipProvider
       config={{
-        apiUrl: 'https://your-api.com/context',
+        apiUrl: 'http://localhost:3000/api/context',
+        apiKey: 'YOUR_API_KEY',
         thinkingLabel: 'Thinking…',
       }}
     >
@@ -78,7 +93,8 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     this.tooltip.init({
-      apiUrl: 'https://your-api.com/context',
+      apiUrl: 'http://localhost:3000/api/context',
+      apiKey: 'YOUR_API_KEY',
       thinkingLabel: 'Thinking…',
     });
   }
@@ -91,7 +107,8 @@ export class AppComponent implements OnInit {
 import { initSelectionTooltip } from 'context-selection-tooltip';
 
 const cleanup = initSelectionTooltip({
-  apiUrl: 'https://your-api.com/context',
+  apiUrl: 'http://localhost:3000/api/context',
+  apiKey: 'YOUR_API_KEY',
   thinkingLabel: 'Thinking…',
 });
 
@@ -103,8 +120,9 @@ cleanup();
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `apiUrl` | `string \| (selectedText: string) => string` | API endpoint (or function returning URL). |
-| `getRequestOptions` | `(selectedText: string) => RequestInit` | Optional. Custom `fetch` options (method, headers, body). Default: `POST` with `{ text, context }` as JSON body. |
+| `apiUrl` | `string \| (selectedText: string) => string` | API endpoint (same for all users). Use local URL or production domain when deployed. |
+| `apiKey` | `string` | Your API key from the developer portal. Sent in the request body with `context`. |
+| `getRequestOptions` | `(selectedText: string) => RequestInit` | Optional. Custom `fetch` options. Default: `POST` with body `{ apiKey, context }`. |
 | `parseResponse` | `(response: unknown) => string \| Promise<string>` | Optional. Map API response to tooltip text. Default: reads `text`, `result`, `content`, `message`, or `data` from JSON, or stringifies. |
 | `thinkingLabel` | `string` | Optional. Label shown while waiting. Default: `"Thinking…"`. |
 | `getErrorMessage` | `(error: unknown) => string` | Optional. Map errors to tooltip message. |
@@ -115,10 +133,12 @@ cleanup();
 
 ```ts
 useSelectionTooltip({
-  apiUrl: (text) => `https://api.example.com/analyze?q=${encodeURIComponent(text)}`,
+  apiUrl: 'http://localhost:3000/api/context',
+  apiKey: 'YOUR_API_KEY',
   getRequestOptions: (text) => ({
-    method: 'GET',
-    headers: { Authorization: `Bearer ${token}` },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ apiKey: 'YOUR_API_KEY', context: text }),
   }),
   parseResponse: (res) => (res as { summary: string }).summary,
   thinkingLabel: 'Analyzing…',
@@ -151,7 +171,11 @@ To publish this package to npm:
    - If your account has 2FA, use a token that has **“Bypass 2FA for publish”** (or enable 2FA and use the code when publishing).
    - Run: `npm publish` (token is read from `~/.npmrc` after `npm login` with the token as password).
 
-3. **Publish:**
+3. **Version before publishing (semver):**
+   - **Patch** (bug fixes): `npm version patch` → e.g. `1.0.0` → `1.0.1`
+   - **Minor** (new features, backward compatible): `npm version minor` → e.g. `1.0.0` → `1.1.0`
+   - **Major** (breaking changes): `npm version major` → e.g. `1.0.0` → `2.0.0`
+   Then publish:
    ```bash
    npm run build
    npm publish
